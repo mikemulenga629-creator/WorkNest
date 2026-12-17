@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#5b21e8">
+<title>WorkNest | Find talent. Get it done.</title>
+<style>
+:root{--ink:#15143b;--muted:#68677d;--purple:#6d28ff;--blue:#2563eb;--bg:#f6f5ff;--line:#eceaf5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+header{padding:22px 16px 16px;max-width:900px;margin:auto}
+.logo{font-size:34px;font-weight:900;letter-spacing:-1.5px}.logo span{color:var(--purple)}
+.tag{margin:5px 0 18px;color:var(--muted)}
+.wrap{max-width:900px;margin:auto;padding:0 16px 40px}
+.search{background:#fff;border-radius:16px;padding:14px;display:flex;gap:10px;align-items:center;box-shadow:0 5px 20px #29205c0d}
+.search input{border:0;outline:0;width:100%;font-size:16px;background:transparent}
+.chips{display:flex;gap:9px;margin:17px 0;overflow:auto;padding-bottom:4px}
+.chips button{white-space:nowrap;border:1px solid var(--line);padding:10px 18px;border-radius:24px;background:#fff;font-weight:bold;color:var(--ink)}
+.chips button.active{background:linear-gradient(90deg,var(--purple),var(--blue));color:white;border-color:transparent}
+.section-title{font-size:20px;margin:22px 0 10px}
+.card{background:#fff;border:1px solid #efedf7;border-radius:20px;padding:16px;margin:13px 0;box-shadow:0 5px 20px #29205c0a}
+.top{display:flex;gap:13px;align-items:center}
+.icon{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;font-size:27px;color:#fff;flex-shrink:0}
+.purple{background:linear-gradient(135deg,#7c3aed,#4f46e5)}.green{background:linear-gradient(135deg,#22c55e,#059669)}
+.orange{background:linear-gradient(135deg,#fb923c,#f97316)}.pink{background:linear-gradient(135deg,#ec4899,#db2777)}
+.teal{background:linear-gradient(135deg,#14b8a6,#0891b2)}.blue{background:linear-gradient(135deg,#3b82f6,#2563ff)}
+.card h3{margin:0 0 4px;font-size:19px}.card p{margin:3px 0;color:var(--muted);line-height:1.4}
+.meta{font-size:13px;color:var(--muted);margin-top:6px}
+.samples{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}
+.samples img{width:100%;height:90px;object-fit:cover;border-radius:12px;background:#eee}
+.sample-empty{height:90px;border-radius:12px;background:#f0eef8;display:grid;place-items:center;color:#777;font-size:12px;text-align:center;padding:6px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.price{font-weight:800}
+.primary,.hire{border:0;color:#fff;font-weight:bold;padding:12px 17px;border-radius:12px;background:linear-gradient(90deg,var(--purple),var(--blue))}
+.secondary{border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:bold;padding:12px 16px;border-radius:12px}
+.full{width:100%;margin:18px 0 12px;padding:17px;font-size:17px;font-weight:900}
+.bottom{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bottom button{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;font-weight:bold;color:var(--ink);line-height:1.6}
+.note{font-size:12px;color:var(--muted);line-height:1.5;margin:14px 2px}
+.empty{text-align:center;padding:25px 12px;color:var(--muted)}
+.modal{display:none;position:fixed;inset:0;background:#111827a8;padding:16px;z-index:10;overflow:auto}
+.modal.show{display:block}
+.dialog{background:#fff;border-radius:20px;padding:20px;max-width:560px;margin:25px auto;max-height:calc(100vh - 50px);overflow:auto}
+.dialog h2{margin:2px 0 8px}.close{float:right;border:0;background:#f2f0f8;border-radius:50%;width:36px;height:36px;font-size:22px}
+.dialog input,.dialog select,.dialog textarea{width:100%;padding:13px;margin:7px 0;border:1px solid #ddd;border-radius:12px;background:#fff}
+.dialog textarea{min-height:90px;resize:vertical}
+.admin-item{border:1px solid var(--line);padding:13px;border-radius:14px;margin:10px 0;overflow-wrap:anywhere}
+.admin-item button{margin:8px 5px 0 0}
+.status{font-size:12px;color:#087443;background:#e9f9f0;padding:5px 9px;border-radius:20px;display:inline-block}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:25px 10px}
+@media(min-width:650px){.grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}.card{margin:8px 0}.samples img,.sample-empty{height:105px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Work<span>Nest</span></div>
+  <p class="tag">Find talent. Get it done.</p>
+  <div class="search"><span aria-hidden="true">🔍</span><input id="searchInput" type="search" placeholder="Search jobs, skills or services..." aria-label="Search listings"></div>
+  <div class="chips" id="chips" aria-label="Filter listings"></div>
+</header>
+
+<main class="wrap">
+  <h2 class="section-title">Discover talent and services</h2>
+  <div id="listingGrid" class="grid" aria-live="polite"></div>
+  <button class="primary full" id="openPost">＋ Sign in to Post</button>
+  <div class="bottom">
+    <button id="openAdmin">🛡️<br>Admin</button>
+    <button id="openHelp">💬<br>Help / Contact</button>
+  </div>
+  <p class="note">Your privacy matters. Public listings show a worker number, category, country, experience, price and portfolio samples only. Personal contact details are submitted privately to the administrator.</p>
+</main>
+<footer>© <span id="year"></span> WorkNest. Connecting people with opportunities.</footer>
+
+<div class="modal" id="postModal" role="dialog" aria-modal="true" aria-labelledby="postTitle">
+ <div class="dialog">
+  <button class="close" data-close="postModal" aria-label="Close">×</button>
+  <h2 id="postTitle">Submit your profile</h2>
+  <p class="meta">Your personal details are for the administrator and are not displayed publicly.</p>
+  <form id="postForm">
+   <input id="pName" required maxlength="80" placeholder="Your real name">
+   <input id="pPhone" required type="tel" maxlength="30" placeholder="WhatsApp number">
+   <input id="pEmail" type="email" maxlength="100" placeholder="Email address (optional)">
+   <select id="pJob" required>
+    <option value="">Choose a category</option>
+    <option>App Developers</option><option>Sellers</option><option>House Planners</option>
+    <option>Logo Designers</option><option>Website Developers</option><option>Jobs</option>
+   </select>
+   <input id="pCountry" required maxlength="60" placeholder="Country">
+   <input id="pExp" required maxlength="80" placeholder="Experience e.g. 3 years">
+   <input id="pPrice" required maxlength="50" placeholder="Starting price e.g. K250">
+   <textarea id="pSample" required maxlength="500" placeholder="Describe your skills and portfolio samples"></textarea>
+   <input id="pPhoto1" type="url" placeholder="Portfolio image URL 1 (optional)">
+   <input id="pPhoto2" type="url" placeholder="Portfolio image URL 2 (optional)">
+   <input id="pPhoto3" type="url" placeholder="Portfolio image URL 3 (optional)">
+   <button class="primary full" type="submit">Submit to Admin</button>
+  </form>
+ </div>
+</div>
+
+<div class="modal" id="adminModal" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+ <div class="dialog">
+  <button class="close" data-close="adminModal" aria-label="Close">×</button>
+  <h2 id="adminTitle">Administrator</h2>
+  <div id="loginArea">
+   <p class="meta">Enter the administrator PIN.</p>
+   <input id="adminPin" type="password" inputmode="numeric" placeholder="Admin PIN">
+   <button class="primary full" id="adminLogin">Open Admin</button>
+  </div>
+  <div id="adminArea" hidden></div>
+ </div>
+</div>
+
+<div class="modal" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+ <div class="dialog">
+  <button class="close" data-close="helpModal" aria-label="Close">×</button>
+  <h2 id="helpTitle">Help / Contact</h2>
+  <p>Need help or want to enquire about a listing? Contact WorkNest Admin. Please include the worker number.</p>
+  <a href="https://wa.me/260970432567" target="_blank" rel="noopener"><button class="primary full">WhatsApp Admin</button></a>
+  <p><a href="mailto:mikemulenga629@gmail.com">mikemulenga629@gmail.com</a></p>
+  <p class="meta">WorkNest recommends that users confirm the service, price and terms with Admin before making payment.</p>
+ </div>
+</div>
+
+<script>
+"use strict";
+
+const ADMIN_WHATSAPP = "260970432567";
+const ADMIN_EMAIL = "mikemulenga629@gmail.com";
+const ADMIN_PIN = "2580"; // Demo only. Never use a PIN stored in public website code for real security.
+const PENDING_KEY = "worknest_pending_v2";
+const APPROVED_KEY = "worknest_approved_v2";
+
+const categoryStyles = {
+ "App Developers":["purple","📱"], "Sellers":["green","🛍️"],
+ "House Planners":["orange","🏠"], "Logo Designers":["pink","🎨"],
+ "Website Developers":["teal","💻"], "Jobs":["blue","💼"]
+};
+
+const starterWorkers = [
+ {no:1,job:"App Developers",desc:"Mobile app development for Android and iOS.",country:"Zambia",exp:"3+ years experience",price:"From K5,000",photos:[]},
+ {no:2,job:"Sellers",desc:"Buy and sell products in your area.",country:"Zambia",exp:"Seller profiles",price:"From K100",photos:[]},
+ {no:3,job:"House Planners",desc:"House plans, layouts and 3D designs.",country:"Zambia",exp:"5+ years experience",price:"From K1,500",photos:[]},
+ {no:4,job:"Logo Designers",desc:"Logos and visual brand identity.",country:"Zambia",exp:"2+ years experience",price:"From K250",photos:[]},
+ {no:5,job:"Website Developers",desc:"Websites for businesses and individuals.",country:"Zambia",exp:"4+ years experience",price:"From K2,000",photos:[]},
+ {no:6,job:"Jobs",desc:"Browse opportunities and connect through Admin.",country:"Zambia",exp:"Opportunities",price:"Negotiable",photos:[]}
+];
+
+const categories = ["All","Design","Tech","Sell","Home","Jobs"];
+let filter = "All";
+let pending = readStore(PENDING_KEY, []);
+let approved = readStore(APPROVED_KEY, []);
+let adminUnlocked = false;
+
+function readStore(key, fallback) {
+ try {
+  const value = JSON.parse(localStorage.getItem(key));
+  return Array.isArray(value) ? value : fallback;
+ } catch (error) { return fallback; }
+}
+function saveStore() {
+ localStorage.setItem(PENDING_KEY, JSON.stringify(pending));
+ localStorage.setItem(APPROVED_KEY, JSON.stringify(approved));
+}
+function allWorkers() {
+ return starterWorkers.concat(approved);
+}
+function matchesCategory(worker) {
+ if (filter === "All") return true;
+ if (filter === "Design") return ["Logo Designers","House Planners"].includes(worker.job);
+ if (filter === "Tech") return ["App Developers","Website Developers"].includes(worker.job);
+ if (filter === "Sell") return worker.job === "Sellers";
+ if (filter === "Home") return worker.job === "House Planners";
+ return worker.job === "Jobs";
+}
+function makeFilters() {
+ const chips = document.getElementById("chips");
+ chips.innerHTML = "";
+ categories.forEach(category => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = category;
+  button.className = category === filter ? "active" : "";
+  button.addEventListener("click", () => {
+   filter = category;
+   makeFilters();
+   renderListings();
+  });
+  chips.appendChild(button);
+ });
+}
+function safeImage(url) {
+ try {
+  const parsed = new URL(url);
+  return ["https:","http:"].includes(parsed.protocol) ? parsed.href : "";
+ } catch { return ""; }
+}
+function renderListings() {
+ const query = document.getElementById("searchInput").value.trim().toLowerCase();
+ const results = allWorkers().filter(worker =>
+  matchesCategory(worker) &&
+  [worker.job,worker.desc,worker.country,worker.exp].join(" ").toLowerCase().includes(query)
+ );
+ const grid = document.getElementById("listingGrid");
+ grid.innerHTML = "";
+ if (!results.length) {
+  grid.innerHTML = '<div class="empty">No listings found. Try another search or category.</div>';
+  return;
+ }
+ results.forEach(worker => {
+  const style = categoryStyles[worker.job] || ["blue","💼"];
+  const card = document.createElement("article");
+  card.className = "card";
+  const top = document.createElement("div");
+  top.className = "top";
+  const icon = document.createElement("div");
+  icon.className = "icon " + style[0];
+  icon.textContent = style[1];
+  const details = document.createElement("div");
+  const heading = document.createElement("h3");
+  heading.textContent = worker.job;
+  const description = document.createElement("p");
+  description.textContent = worker.desc || "View this worker's profile through WorkNest Admin.";
+  const meta = document.createElement("div");
+  meta.className = "meta";
+  meta.textContent = `Worker #${String(worker.no).padStart(3,"0")} • ${worker.country || "Country not specified"} • ${worker.exp || "Experience not specified"}`;
+  details.append(heading,description,meta);
+  top.append(icon,details);
+  const samples = document.createElement("div");
+  samples.className = "samples";
+  const photos = Array.isArray(worker.photos) ? worker.photos.slice(0,3) : [];
+  for (let i=0;i<3;i++) {
+   const url = safeImage(photos[i] || "");
+   if (url) {
+    const img = document.createElement("img");
+    img.src = url;
+    img.alt = "Portfolio sample";
+    img.loading = "lazy";
+    img.onerror = () => { img.replaceWith(makeEmptySample()); };
+    samples.appendChild(img);
+   } else samples.appendChild(makeEmptySample());
+  }
+  const row = document.createElement("div");
+  row.className = "row";
+  const price = document.createElement("span");
+  price.className = "price";
+  price.textContent = worker.price || "Price on enquiry";
+  const hire = document.createElement("button");
+  hire.className = "hire";
+  hire.type = "button";
+  hire.textContent = "Enquire via Admin";
+  hire.addEventListener("click", () => enquire(worker));
+  row.append(price,hire);
+  card.append(top,samples,row);
+  grid.appendChild(card);
+ });
+}
+function makeEmptySample() {
+ const div = document.createElement("div");
+ div.className = "sample-empty";
+ div.textContent = "Portfolio sample";
+ return div;
+}
+function enquire(worker) {
+ const message = `Hello WorkNest Admin, I am interested in Worker #${worker.no} - ${worker.job}. Please assist me.`;
+ window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(message)}`,"_blank","noopener");
+}
+function openModal(id) {
+ document.getElementById(id).classList.add("show");
+}
+function closeModal(id) {
+ document.getElementById(id).classList.remove("show");
+}
+document.querySelectorAll("[data-close]").forEach(button => {
+ button.addEventListener("click", () => closeModal(button.dataset.close));
+});
+document.querySelectorAll(".modal").forEach(modal => {
+ modal.addEventListener("click", event => {
+  if (event.target === modal) modal.classList.remove("show");
+ });
+});
+document.getElementById("openPost").addEventListener("click", () => openModal("postModal"));
+document.getElementById("openAdmin").addEventListener("click", () => openModal("adminModal"));
+document.getElementById("openHelp").addEventListener("click", () => openModal("helpModal"));
+document.getElementById("searchInput").addEventListener("input", renderListings);
+
+document.getElementById("postForm").addEventListener("submit", event => {
+ event.preventDefault();
+ const profile = {
+  id: Date.now(),
+  name: document.getElementById("pName").value.trim(),
+  phone: document.getElementById("pPhone").value.trim(),
+  email: document.getElementById("pEmail").value.trim(),
+  job: document.getElementById("pJob").value,
+  country: document.getElementById("pCountry").value.trim(),
+  exp: document.getElementById("pExp").value.trim(),
+  price: document.getElementById("pPrice").value.trim(),
+  desc: document.getElementById("pSample").value.trim(),
+  photos: ["pPhoto1","pPhoto2","pPhoto3"].map(id => safeImage(document.getElementById(id).value.trim())).filter(Boolean)
+ };
+ pending.push(profile);
+ saveStore();
+ event.target.reset();
+ closeModal("postModal");
+ alert("Your profile has been submitted for Admin review. It is not public yet.");
+ const adminMessage = `New WorkNest profile submitted: ${profile.job}. Please review the pending submission in the Admin panel on the same browser/device.`;
+ // The applicant's private details are not placed in the public listing.
+ console.info(adminMessage);
+});
+
+document.getElementById("adminLogin").addEventListener("click", () => {
+ const entered = document.getElementById("adminPin").value;
+ if (entered !== ADMIN_PIN) {
+  alert("Incorrect PIN.");
+  return;
+ }
+ adminUnlocked = true;
+ document.getElementById("loginArea").hidden = true;
+ document.getElementById("adminArea").hidden = false;
+ renderAdmin();
+});
+function renderAdmin() {
+ if (!adminUnlocked) return;
+ const area = document.getElementById("adminArea");
+ area.innerHTML = `<p><span class="status">${pending.length} pending submission(s)</span></p>`;
+ if (!pending.length) {
+  const empty = document.createElement("p");
+  empty.textContent = "No pending submissions.";
+  area.appendChild(empty);
+ }
+ pending.forEach((profile,index) => {
+  const item = document.createElement("div");
+  item.className = "admin-item";
+  const info = document.createElement("div");
+  info.textContent = `${profile.name} | ${profile.job} | ${profile.country}
+WhatsApp: ${profile.phone}
+Email: ${profile.email || "Not provided"}
+Experience: ${profile.exp}
+Price: ${profile.price}
+Portfolio: ${profile.desc}`;
+  const approve = document.createElement("button");
+  approve.className = "hire";
+  approve.textContent = "Approve & Publish";
+  approve.addEventListener("click", () => approveProfile(index));
+  const reject = document.createElement("button");
+  reject.className = "secondary";
+  reject.textContent = "Reject";
+  reject.addEventListener("click", () => rejectProfile(index));
+  item.append(info,approve,reject);
+  area.appendChild(item);
+ });
+ const logout = document.createElement("button");
+ logout.className = "secondary";
+ logout.textContent = "Lock Admin";
+ logout.addEventListener("click", () => {
+  adminUnlocked = false;
+  document.getElementById("loginArea").hidden = false;
+  document.getElementById("adminArea").hidden = true;
+  document.getElementById("adminPin").value = "";
+ });
+ area.appendChild(logout);
+}
+function approveProfile(index) {
+ const profile = pending[index];
+ if (!profile) return;
+ const publicProfile = {
+  no: Math.max(0,...allWorkers().map(w => Number(w.no)||0))+1,
+  job: profile.job,
+  desc: profile.desc,
+  country: profile.country,
+  exp: profile.exp,
+  price: profile.price,
+  photos: profile.photos
+ };
+ approved.push(publicProfile);
+ pending.splice(index,1);
+ saveStore();
+ renderListings();
+ renderAdmin();
+ alert("Profile approved on this device.");
+}
+function rejectProfile(index) {
+ if (!pending[index]) return;
+ if (!confirm("Reject and remove this submission?")) return;
+ pending.splice(index,1);
+ saveStore();
+ renderAdmin();
+}
+document.getElementById("year").textContent = new Date().getFullYear();
+makeFilters();
+renderListings();
+</script>
+</body>
+</html>
