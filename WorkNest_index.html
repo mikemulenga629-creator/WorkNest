@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WorkNest</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#f6f5ff;color:#10194a;padding:18px 16px 30px}
+.logo{font-size:34px;font-weight:900}.logo span{color:#6d28ff}
+.tag{color:#555;margin:2px 0 18px}
+.search{background:#fff;border-radius:16px;padding:15px;display:flex;gap:10px;box-shadow:0 4px 18px #6d28ff18}
+.search input{border:0;outline:0;width:100%;font-size:16px}
+.chips{display:flex;gap:10px;margin:18px 0;overflow-x:auto}
+.chips button{border:0;padding:11px 22px;border-radius:24px;background:#fff;font-weight:bold;color:#10194a}
+.chips button.active{background:linear-gradient(90deg,#6d28ff,#2563ff);color:#fff}
+.card{background:#fff;border-radius:20px;padding:16px;margin:14px 0;box-shadow:0 4px 18px #10194a10}
+.top{display:flex;gap:14px;align-items:center}
+.icon{width:64px;height:64px;border-radius:16px;display:grid;place-items:center;font-size:30px;color:#fff;flex-shrink:0}
+.purple{background:linear-gradient(135deg,#7c3aed,#4f46e5)}
+.green{background:linear-gradient(135deg,#22c55e,#059669)}
+.orange{background:linear-gradient(135deg,#fb923c,#f97316)}
+.pink{background:linear-gradient(135deg,#ec4899,#db2777)}
+.teal{background:linear-gradient(135deg,#14b8a6,#0891b2)}
+.blue{background:linear-gradient(135deg,#3b82f6,#2563ff)}
+.card h3{margin:0;font-size:21px}.card p{margin:4px 0;color:#555}
+.samples{display:flex;gap:10px;margin:14px 0}
+.samples img{width:31%;height:72px;object-fit:cover;border-radius:12px;background:#ddd}
+.row{display:flex;justify-content:space-between;align-items:center}
+.hire{border:0;color:#fff;font-weight:bold;padding:12px 20px;border-radius:12px;background:linear-gradient(90deg,#6d28ff,#2563ff)}
+.post{width:100%;border:0;color:#fff;font-size:19px;font-weight:900;padding:18px;border-radius:16px;background:linear-gradient(90deg,#6d28ff,#2563ff);margin:20px 0 14px}
+.bottom{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.bottom button{background:#fff;border:0;border-radius:16px;padding:16px;font-weight:bold;color:#10194a;box-shadow:0 4px 18px #10194a10}
+.modal{display:none;position:fixed;inset:0;background:#0008;padding:18px;z-index:9}
+.box{background:#fff;border-radius:20px;padding:18px;max-height:92vh;overflow:auto}
+.box input,.box select,.box textarea{width:100%;padding:13px;margin:6px 0;border:1px solid #ddd;border-radius:12px}
+.close{float:right;border:0;background:none;font-size:24px}
+.adminItem{border:1px solid #eee;padding:12px;border-radius:12px;margin:10px 0}
+</style>
+</head>
+<body>
+
+<div class="logo">Work<span>Nest</span></div>
+<p class="tag">Find talent. Get it done.</p>
+
+<div class="search">🔍 <input id="search" placeholder="Search jobs, sellers, designers..." oninput="render()"></div>
+
+<div class="chips" id="chips"></div>
+<div id="list"></div>
+
+<button class="post" onclick="openM('postModal')">Sign in to Post</button>
+<div class="bottom">
+<button onclick="openM('adminModal')">🛡️<br>Admin</button>
+<button onclick="openM('helpModal')">💬<br>Help / Contact</button>
+</div>
+
+<div class="modal" id="postModal"><div class="box">
+<button class="close" onclick="closeM('postModal')">×</button>
+<h3>Sign in to Post</h3><p>Real details are seen by Admin only.</p>
+<input id="pName" placeholder="Real name"><input id="pPhone" placeholder="WhatsApp number">
+<input id="pEmail" placeholder="Email">
+<select id="pJob"><option>App Developers</option><option>Sellers</option><option>House Planners</option><option>Logo Designers</option><option>Website Developers</option><option>Jobs</option></select>
+<input id="pExp" placeholder="Experience e.g. 3+ yrs experience">
+<input id="pPrice" placeholder="Price from e.g. K250">
+<textarea id="pSample" placeholder="Describe your samples"></textarea>
+<button class="post" onclick="submitPost()">Submit to Admin</button>
+</div></div>
+
+<div class="modal" id="adminModal"><div class="box">
+<button class="close" onclick="closeM('adminModal')">×</button>
+<h3>Admin Only</h3>
+<div id="pinBox"><input id="pin" type="password" inputmode="numeric" placeholder="Enter PIN">
+<button class="post" onclick="loginAdmin()">Open Admin</button></div>
+<div id="adminData"></div>
+</div></div>
+
+<div class="modal" id="helpModal"><div class="box">
+<button class="close" onclick="closeM('helpModal')">×</button>
+<h3>Help / Contact</h3>
+<p>All communication passes through Admin. Commission is charged per sale / transaction.</p>
+<a href="https://wa.me/260970432567" target="_blank"><button class="post">WhatsApp Admin</button></a>
+<p><a href="mailto:mikemulenga629@gmail.com">mikemulenga629@gmail.com</a></p>
+</div></div>
+
+<script>
+const styles={"App Developers":["purple","📱"],"Sellers":["green","🛍️"],"House Planners":["orange","🏠"],"Logo Designers":["pink","🎨"],"Website Developers":["teal","💻"],"Jobs":["blue","💼"]};
+let workers=[
+{no:1,job:"App Developers",desc:"Build mobile apps for Android & iOS",exp:"3+ yrs experience",price:"K5,000"},
+{no:2,job:"Sellers",desc:"Buy & sell products in your area",exp:"Trusted sellers",price:"K100"},
+{no:3,job:"House Planners",desc:"House plans & 3D designs",exp:"5+ yrs experience",price:"K1,500"},
+{no:4,job:"Logo Designers",desc:"Logos & brand identity",exp:"2+ yrs experience",price:"K250"},
+{no:5,job:"Website Developers",desc:"Websites for business & personal",exp:"4+ yrs experience",price:"K2,000"},
+{no:6,job:"Jobs",desc:"Find work or hire workers",exp:"New jobs daily",price:"Negotiable"}
+];
+let pending=JSON.parse(localStorage.getItem("wnPending")||"[]");
+let filter="All";
+const cats=["All","Design","Tech","Sell","Home","Jobs"];
+chips.innerHTML=cats.map(c=>`<button class="${c=='All'?'active':''}" onclick="setF('${c}',this)">${c}</button>`).join("");
+function matchCat(w){
+ if(filter=="All")return true;
+ if(filter=="Design")return["Logo Designers","House Planners"].includes(w.job);
+ if(filter=="Tech")return["App Developers","Website Developers"].includes(w.job);
+ if(filter=="Sell")return w.job=="Sellers";
+ if(filter=="Home")return w.job=="House Planners";
+ return w.job=="Jobs";
+}
+function setF(c,b){filter=c;document.querySelectorAll(".chips button").forEach(x=>x.classList.remove("active"));b.classList.add("active");render()}
+function render(){
+ let q=search.value.toLowerCase();
+ list.innerHTML=workers.filter(w=>matchCat(w)&&(w.job+w.desc).toLowerCase().includes(q)).map(w=>{
+  let s=styles[w.job];
+  return `<div class="card"><div class="top"><div class="icon ${s[0]}">${s[1]}</div>
+  <div><h3>${w.job}</h3><p>${w.desc}</p><small>Worker #${String(w.no).padStart(3,"0")} • ${w.exp}</small></div></div>
+  <div class="samples"><img src="https://picsum.photos/300/180?${w.no}1"><img src="https://picsum.photos/300/180?${w.no}2"><img src="https://picsum.photos/300/180?${w.no}3"></div>
+  <div class="row"><b>From ${w.price}</b><button class="hire" onclick="hire(${w.no},'${w.job}')">Hire via Admin</button></div></div>`;
+ }).join("")||"<p>No results found</p>";
+}
+function hire(no,job){window.open("https://wa.me/260970432567?text="+encodeURIComponent(`Hello Admin, I want Worker #${no} - ${job} on WorkNest`))}
+function submitPost(){
+ pending.push({name:pName.value,phone:pPhone.value,email:pEmail.value,job:pJob.value,exp:pExp.value,price:pPrice.value,desc:pSample.value});
+ localStorage.setItem("wnPending",JSON.stringify(pending));alert("Submitted to Admin");closeM("postModal");
+}
+function loginAdmin(){
+ if(pin.value!=="2580")return alert("Wrong PIN");
+ pinBox.style.display="none";
+ adminData.innerHTML="<h4>Pending: "+pending.length+"</h4>"+(pending.map((p,i)=>`<div class="adminItem"><b>${p.name}</b><br>${p.job}<br>WhatsApp: ${p.phone}<br>Email: ${p.email}<br>${p.desc}<br><button class="hire" onclick="approve(${i})">Approve & Publish</button></div>`).join("")||"No pending posts yet");
+}
+function approve(i){let p=pending.splice(i,1)[0];workers.push({no:workers.length+1,...p});localStorage.setItem("wnPending",JSON.stringify(pending));render();loginAdmin()}
+function openM(id){document.getElementById(id).style.display="block"}
+function closeM(id){document.getElementById(id).style.display="none"}
+render();
+</script>
+</body>
+</html>
